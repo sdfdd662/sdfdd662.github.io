@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f9">
+  <title>cm to inches</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 12px "Segoe UI", Tahoma, sans-serif;
+      color: #1f2937;
+      background: #f5f7f9;
+      --blue: #2563eb;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button { border: 0; border-radius: 0; cursor: pointer; }
+    button:hover { filter: brightness(.94); }
+    :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .app { max-width: 765px; margin: auto; padding: 2px 23px 11px 26px; }
+    .heading { position: relative; height: 78px; padding: 4px 105px 0 6px; }
+    h1 { margin: 0; font-size: 27px; line-height: 34px; }
+    .intro { margin: 5px 0 0; color: #6b7280; font-size: 13px; }
+    #menu-button { position: absolute; top: 0; right: 0; width: 98px; height: 28px; background: #4b5563; color: white; font-weight: 700; }
+
+    .input-panel {
+      min-height: 152px;
+      padding: 16px 18px 10px;
+      border: 1px solid #666;
+      background: white;
+    }
+    .cm-label { display: block; margin: 0 0 8px 3px; }
+    .input-row { display: grid; grid-template-columns: minmax(0, 230px) 120px 90px 90px 106px; gap: 10px; }
+    #cm-input { min-width: 0; width: 100%; height: 32px; border: 1px solid #666; border-radius: 0; padding: 2px 5px; background: #fdfdfd; font-size: 18px; }
+    #cm-input[aria-invalid="true"] { border-color: #dc2626; }
+    .input-row button { min-height: 32px; color: white; font-weight: 700; }
+    .input-row .primary { background: var(--blue); font-size: 13px; }
+    #clear-button { background: #e5e7eb; color: #374151; font-size: 13px; font-weight: 400; }
+    #flip-button { background: #f59e0b; }
+    #panic-button { background: #dc2626; }
+    .result { min-height: 40px; padding: 7px 4px 3px; color: #059669; font-size: 15px; font-weight: 700; }
+    .result.error { color: #dc2626; }
+    #result-extra { font-size: 11px; font-weight: 400; }
+    .options { display: flex; align-items: center; gap: 8px; }
+    .options label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .options input { width: 13px; height: 13px; margin: 0; }
+    #donate-button { width: 100px; height: 28px; margin-right: 14px; background: #8b5cf6; color: white; font-weight: 700; }
+    .mood { flex: 1; }
+    #mood-select { flex: 1; min-width: 0; height: 21px; padding: 0; border: 1px solid #aaa; border-radius: 0; background: #e5e5e5; color: #111; font-size: 11px; }
+
+    .fact { min-height: 19px; margin: 5px 4px 0; color: #6b7280; font-style: italic; }
+    .ruler-stage { display: grid; height: 165px; place-items: center; }
+    .ruler {
+      --wood: #be7d3e;
+      --edge: #5f371e;
+      --angle: 0deg;
+      position: relative;
+      display: block;
+      width: 92.5%;
+      padding: 0;
+      background: transparent;
+      transform: rotate(var(--angle));
+      transition: transform .2s;
+      user-select: none;
+    }
+    .ruler:hover { filter: none; }
+    .ruler svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .ruler.flipped { --angle: 180deg; }
+    .ruler.panicking { animation: shake .14s infinite alternate; }
+    .ruler.gold { --wood: #d4af37; }
+    .ruler.curved svg { transform: skewY(-2deg); }
+    .ruler.void { --wood: #85858f; opacity: .6; }
+    .ruler.demon { --wood: #922f36; }
+    .ruler.hacker { --wood: #56804b; --edge: #224b31; }
+    .ruler.inverted { --wood: #55839a; --edge: #294d64; }
+    .crack { display: none; }
+    .ruler.broken .crack { display: block; }
+    .heart { position: absolute; color: #ec4899; font-size: 20px; pointer-events: none; animation: float-up .9s ease-out forwards; }
+    @keyframes float-up { to { opacity: 0; transform: translateY(-48px) scale(1.4); } }
+    @keyframes shake { to { transform: translate(3px, -2px) rotate(calc(var(--angle) + 1deg)); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ruler { transition: none; }
+      .ruler.panicking { animation: none; }
+      .heart { animation-duration: .15s; }
+    }
+
+    .xp-label { margin: 4px 3px 4px; font-size: 11.5px; font-weight: 700; }
+    .progress-track { height: 14px; border: 1px solid #b8b8b8; background: #e5e5e5; }
+    .progress-fill { width: 0; height: 100%; background: #16a34a; }
+    .cookie { display: flex; min-height: 36px; margin-top: 6px; padding: 5px 10px 5px 15px; align-items: center; gap: 6px; background: #1f2937; color: white; }
+    .cookie-copy { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .cookie button { flex: none; height: 26px; color: white; font-size: 11px; font-weight: 700; }
+    #reject-cookies { width: 72px; background: #ef4444; }
+    #accept-cookies { width: 146px; background: #10b981; }
+    .status-strip { max-width: 765px; margin: auto; padding: 2px 0 0; border-top: 1px solid #ddd; background: #eee; color: #111; }
+
+    dialog { width: min(440px, calc(100% - 32px)); padding: 20px; border: 1px solid #666; color: inherit; background: #f5f7f9; }
+    dialog::backdrop { background: #0005; }
+    dialog h2 { margin: 0 0 12px; }
+    dialog button { padding: 7px 14px; background: var(--blue); color: white; }
+    .language-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    #ending-popup img { display: block; width: 100%; max-height: 36vh; object-fit: contain; margin: 0 0 12px; }
+    #ending-popup audio { width: 100%; margin-bottom: 8px; }
+    #ending-popup > p { margin: 0 0 6px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 18px; }
+    .badge { padding: 4px 6px; border: 1px solid #a7d7c6; background: white; color: #065f46; }
+
+    @media (max-width: 740px) {
+      .app { padding-inline: 12px; }
+      .input-row { grid-template-columns: minmax(0, 1fr) repeat(4, auto); gap: 6px; }
+      .options { flex-wrap: wrap; }
+      .status-strip { padding-inline: 12px; }
+    }
+    @media (max-width: 500px) {
+      .heading { height: auto; min-height: 78px; padding-bottom: 12px; }
+      h1 { font-size: 22px; line-height: 26px; }
+      .input-panel { padding-inline: 10px; }
+      .input-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #cm-input { grid-column: 1 / -1; }
+      .mood { flex-basis: 100%; }
+      .ruler-stage { height: 112px; }
+      .cookie { flex-wrap: wrap; }
+      .cookie-copy { flex-basis: 100%; white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="heading">
+      <h1 data-text="title">Centimeters to Inches</h1>
+      <p class="intro"><span data-text="intro">Enter centimeters (Ruler mood:</span> <span id="mood-text">Confident</span>)</p>
+      <button id="menu-button" type="button" data-text="menu">Main Menu</button>
+    </header>
+
+    <form class="input-panel" id="convert-form">
+      <label class="cm-label" for="cm-input" data-text="cm">Centimeters</label>
+      <div class="input-row">
+        <input id="cm-input" type="text" inputmode="decimal" autocomplete="off">
+        <button class="primary" type="submit" data-text="convert">Convert</button>
+        <button id="clear-button" type="button" data-text="clear">Clear</button>
+        <button id="flip-button" type="button" data-text="flip" data-label="flipLabel" aria-label="Flip the ruler">Flip Ruler</button>
+        <button id="panic-button" type="button">Do Not Press</button>
+      </div>
+      <div class="result" id="result" aria-live="polite">
+        <div id="result-main">Result: -</div>
+        <div id="result-extra"></div>
+      </div>
+      <div class="options">
+        <button id="donate-button" type="button" data-text="donate" data-label="donateLabel" aria-label="Donate 1 cm">Donate 1 cm</button>
+        <label><input id="quantum-button" type="checkbox"><span data-text="quantum">Quantum Rounding</span></label>
+        <label><input id="dark-button" type="checkbox"><span data-text="dark">Dark Mode (Broken)</span></label>
+        <label class="mood"><span data-text="mood">Mood:</span>
+          <select id="mood-select">
+            <option>Confident</option>
+            <option>Existential</option>
+            <option>Slightly Bent</option>
+            <option>Imperial-Curious</option>
+          </select>
+        </label>
+      </div>
+    </form>
+
+    <p class="fact" id="toast" role="status">Warning: converting over 10,000 cm voids the ruler's warranty.</p>
+    <div class="ruler-stage">
+      <button class="ruler" id="ruler" type="button" data-label="pet" aria-label="Pet the ruler">
+        <svg viewBox="0 0 662 101" aria-hidden="true">
+          <defs>
+            <pattern id="ticks" x="16" width="157.5" height="101" patternUnits="userSpaceOnUse">
+              <path d="M.5 0v29 M23 0v11 M45.5 0v20 M68 0v11 M90.5 0v20 M113 0v11 M135.5 0v20 M.5 101V84 M23 101v-8 M45.5 101v-12 M68 101v-6 M90.5 101v-12 M113 101v-6 M135.5 101v-12" fill="none" stroke="#754821" stroke-opacity=".8"/>
+            </pattern>
+            <path id="ruler-outline" d="M16 1.5H646C664 1.5 664 99.5 646 99.5H16C-2 99.5 -2 1.5 16 1.5Z"/>
+          </defs>
+          <use href="#ruler-outline" fill="var(--wood)"/>
+          <use href="#ruler-outline" fill="url(#ticks)" stroke="var(--edge)" stroke-width="3"/>
+          <path d="M24 9H638" stroke="#e6ac66" stroke-opacity=".6"/>
+          <path d="M219 27q11-8 22 0 M419 27q11-8 22 0 M315 80h32" fill="none" stroke="var(--edge)" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="230" cy="48" rx="13" ry="11" fill="#faf6d8"/>
+          <ellipse cx="430" cy="48" rx="13" ry="11" fill="#faf6d8"/>
+          <path d="M220 48h20 M420 48h20" stroke="#756957"/>
+          <path class="crack" d="m374 14-14 27 19 13-16 31" fill="none" stroke="var(--edge)" stroke-width="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="xp-label"><span id="level-name">Level 1</span>: <span id="level-title">Intern Measurer</span> (<span id="xp-copy">0/100 XP</span>)</p>
+    <div class="progress-track" role="progressbar" data-label="progress" aria-label="XP to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="cookie" id="cookie">
+      <span class="cookie-copy" data-text="cookie">We use 0 real and 47 imaginary cookies to judge your measurements.</span>
+      <button id="reject-cookies" type="button" data-text="reject">Reject</button>
+      <button id="accept-cookies" type="button" data-text="accept">Accept with Raisins</button>
+    </div>
+  </main>
+  <footer class="status-strip"><span data-text="telemetry">Cloud: Off (no cloud) | Alignment: Chaotic Neutral</span><span id="last-measurement"></span></footer>
+
+  <dialog id="menu" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="title">Centimeters to Inches</h2>
+    <label class="language-picker"><span data-text="language">Language</span>
+      <select id="language-select">
+        <option value="en" lang="en" selected>English</option>
+        <option value="ru" lang="ru">Русский</option>
+      </select>
+    </label>
+    <div><span data-text="found">Endings discovered:</span> <span id="ending-count"></span></div>
+    <div class="badges" id="badges"></div>
+    <form method="dialog"><button data-text="continue">Continue</button></form>
+  </dialog>
+
+  <dialog id="ending-popup" aria-labelledby="ending-title" aria-describedby="ending-heading">
+    <p id="ending-heading" data-text="unlocked">Ending unlocked</p>
+    <h2 id="ending-title"></h2>
+    <img id="ending-art" alt="">
+    <audio id="ending-audio" controls data-label="endingSound"></audio>
+    <p id="audio-error" role="status" hidden></p>
+    <form method="dialog"><button autofocus data-text="continue">Continue</button></form>
+  </dialog>
+
+  <script>
+    (() => {
+      const $ = (selector) => document.querySelector(selector);
+      const input = $("#cm-input");
+      const result = $("#result");
+      const resultMain = $("#result-main");
+      const resultExtra = $("#result-extra");
+      const ruler = $("#ruler");
+      const fact = $("#toast");
+      const progress = $(".progress-track");
+      const menu = $("#menu");
+      const popup = $("#ending-popup");
+      const audio = $("#ending-audio");
+      const audioError = $("#audio-error");
+      const endings = new Set();
+      const pendingEndings = [];
+      const counters = { gold: 0, pi: 0, void: 0, demon: 0, hacker: 0, huge: 0, pets: 0, flips: 0, panic: 0, donate: 0, quantum: 0, dark: 0, reject: 0 };
+      const endingDetails = {
+        gold: ["BrassTears", "Золотая линейка", "Brass Tears"],
+        pi: ["PiCircle", "Круг Пи", "Pi Circle"],
+        void: ["Void404", "Пустота 404", "Void 404"],
+        demon: ["CursedDemon", "Проклятие 666", "Cursed Demon"],
+        hacker: ["HackerEnding", "Хакер 1337", "Hacker 1337"],
+        huge: ["RulerSnapped", "Линейка сломалась", "Ruler Snapped"],
+        pets: ["Rizzed", "Линейка влюблена", "Rizzed"],
+        flips: ["RulerTooAngry", "Линейке надоело", "The Ruler Has Had Enough"],
+        panic: ["RulerTooAngry", "Слишком сердита", "Too Angry"],
+        kind: ["Kind", "Доброе сердце", "Kind Heart"],
+        quantum: ["TwoPlusTwoEqualsFive", "2 + 2 = 5", "2 + 2 = 5"],
+        dark: ["DarkModeBlinded", "Ослепительный режим", "Blinded by Dark Mode"],
+        cookie: ["CookieRebel", "Куки-бунт", "Cookie Rebel"]
+      };
+      const text = {
+        title: ["Сантиметры в Дюймы", "Centimeters to Inches"],
+        intro: ["Введите сантиметры (Настроение линейки:", "Enter centimeters (Ruler mood:"],
+        menu: ["В меню", "Main Menu"], cm: ["Сантиметры", "Centimeters"],
+        convert: ["Перевести", "Convert"], clear: ["Очистить", "Clear"],
+        flip: ["Перевернуть", "Flip Ruler"], flipLabel: ["Перевернуть линейку", "Flip the ruler"],
+        panic: ["Не нажимать", "Do Not Press"], calm: ["Успокоить", "Calm Down"],
+        donate: ["Пожертвовать", "Donate 1 cm"], donateLabel: ["Пожертвовать 1 см", "Donate 1 cm"],
+        quantum: ["Квантовое округление", "Quantum Rounding"], dark: ["Тёмная тема (Сломана)", "Dark Mode (Broken)"],
+        mood: ["Настроение:", "Mood:"], pet: ["Погладить линейку", "Pet the ruler"],
+        progress: ["Опыт до следующего уровня", "XP to the next level"],
+        cookie: ["Мы используем 0 настоящих и 47 воображаемых печенек для осуждения ваших замеров.", "We use 0 real and 47 imaginary cookies to judge your measurements."],
+        reject: ["Отклонить", "Reject"], accept: ["Принять с изюмом", "Accept with Raisins"],
+        telemetry: ["Облако: Отключено (нет облака) | Мировоззрение: Хаотично-нейтральное", "Cloud: Off (no cloud) | Alignment: Chaotic Neutral"],
+        language: ["Язык", "Language"], found: ["Найденные концовки:", "Endings discovered:"],
+        empty: ["Пока ни одной.", "None yet."], continue: ["Продолжить", "Continue"],
+        unlocked: ["Концовка открыта", "Ending unlocked"], endingSound: ["Звук концовки", "Ending sound"],
+        audioBlocked: ["Автовоспроизведение заблокировано. Нажмите ▶ на плеере.", "Autoplay was blocked. Press Play to hear the ending."],
+        audioFailed: ["Не удалось воспроизвести звук концовки.", "The ending sound could not be played."],
+        fact: ["Внимание: перевод более 10 000 см аннулирует гарантию на линейку.", "Warning: converting over 10,000 cm voids the ruler's warranty."],
+        level: ["Уровень", "Level"], levelUp: ["Новый уровень!", "Level up!"],
+        reset: ["Результат: -", "Result: -"],
+        invalid: ["Введи корректное число (до 10¹⁵).", "Enter a valid number (up to 10¹⁵)."],
+        invalidExtra: ["Линейка пока не умеет измерять пустоту.", "The ruler cannot measure nothingness yet."],
+        cmUnit: ["см", "cm"], inchUnit: ["дюйм.", "in"],
+        bananas: ["А ещё это {0} бананов · +25 XP", "That is also {0} bananas · +25 XP"],
+        last: ["Последний замер", "Last measurement"],
+        goldFact: ["Ровно один дюйм! Линейка блестит от гордости.", "Exactly one inch! The ruler shines with pride."],
+        piFact: ["Пи согнуло линейку. Математика!", "Pi bent the ruler. That's math!"],
+        voidFact: ["404: линейка не найдена.", "404: Ruler not found."],
+        demonFact: ["Линейка вызвала демона. Кажется, ей страшно.", "The ruler summoned a demon. It looks scared."],
+        hackerFact: ["ДОСТУП РАЗРЕШЁН: линейка взломана.", "ACCESS GRANTED: Ruler hacked."],
+        negativeFact: ["Отрицательные сантиметры? Реальность перевернулась.", "Negative centimeters? Reality just flipped."],
+        hugeFact: ["Слишком длинно! Линейка треснула.", "Too long! The ruler cracked."],
+        zeroFact: ["Ноль сантиметров. Линейка задумалась о смысле жизни.", "Zero centimeters. The ruler ponders the meaning of life."],
+        answerFact: ["Ответ на главный вопрос измерений.", "The answer to the ultimate question of measuring."],
+        turnedFact: ["Линейка решила посмотреть на мир иначе.", "The ruler decided to see things from another angle."],
+        flipFact: ["Линейка перевернулась. Так лучше?", "The ruler flipped. Is that better?"],
+        panicFact: ["ПАНИКА! Линейка дрожит.", "PANIC! The ruler is shaking."],
+        calmFact: ["Всё хорошо. Наверное.", "Everything is fine. Probably."],
+        petFact: ["Линейке приятно! Поглаживаний:", "The ruler likes that! Pets:"],
+        quantumOn: ["Квантовое округление включено. Теперь всё кратно семи.", "Quantum rounding is on. Everything is a multiple of seven now."],
+        quantumOff: ["Обычная математика восстановлена.", "Normal math restored."],
+        donateFail: ["Нужно хотя бы 1 см, чтобы поделиться.", "You need at least 1 cm to donate."],
+        donateFact: ["Ты поделился одним сантиметром. Как мило!", "You donated a centimeter. How kind!"],
+        darkOn: ["Тёмный режим включён... но только для заголовка.", "Dark mode is on... but only for the title."],
+        darkOff: ["Почти обычный режим.", "Almost normal mode."],
+        acceptFact: ["Куки приняты. Они всё равно воображаемые.", "Cookies accepted. They were imaginary anyway."],
+        rejectFact: ["Кнопка «Отклонить» поймана! Теперь можно нажать её.", "You caught the Reject button! Now you can click it."]
+      };
+      const levelTitles = [
+        ["Стажёр-замерщик", "Младший калибровщик", "Укротитель дюймов", "Магистр линейки", "Легенда сантиметров"],
+        ["Intern Measurer", "Junior Calibrator", "Inch Tamer", "Ruler Master", "Centimeter Legend"]
+      ];
+      const moodNames = [
+        ["Уверенная", "Экзистенциальная", "Слегка гнутая", "Любит дюймы"],
+        ["Confident", "Existential", "Slightly Bent", "Imperial-Curious"]
+      ];
+      let languageIndex = 0;
+      let numberFormat;
+      let xp = 0;
+      let level = 1;
+      let factTimer;
+      let factKey = "fact";
+      let factDetail = "";
+      let conversion = null;
+      let lastMeasurement = null;
+      let audioErrorKey;
+      const t = (key) => text[key][languageIndex];
+      const endingName = (id) => endingDetails[id][languageIndex + 1];
+
+      function showMessage(key, detail = "") {
+        factKey = key;
+        factDetail = detail;
+        fact.textContent = detail ? `${t(key)} ${detail}` : t(key);
+        clearTimeout(factTimer);
+        factTimer = setTimeout(() => {
+          factKey = "fact";
+          factDetail = "";
+          fact.textContent = t(factKey);
+        }, 4500);
+      }
+
+      function awardXp(amount) {
+        xp += amount;
+        while (xp >= 100) {
+          xp -= 100;
+          level += 1;
+          showMessage("levelUp", level);
+        }
+        renderXp();
+      }
+
+      function renderXp() {
+        const titles = levelTitles[languageIndex];
+        $("#level-name").textContent = `${t("level")} ${level}`;
+        $("#level-title").textContent = titles[Math.min(level - 1, titles.length - 1)];
+        $("#xp-copy").textContent = `${xp}/100 XP`;
+        $("#progress-fill").style.width = `${xp}%`;
+        progress.setAttribute("aria-valuenow", String(xp));
+      }
+
+      function renderEndings() {
+        $("#ending-count").textContent = `${endings.size} / ${Object.keys(endingDetails).length}`;
+        const badges = $("#badges");
+        badges.replaceChildren();
+        if (!endings.size) badges.textContent = t("empty");
+        for (const id of endings) {
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = endingName(id);
+          badges.append(badge);
+        }
+      }
+
+      function unlock(id) {
+        if (endings.has(id)) return;
+        endings.add(id);
+        renderEndings();
+        pendingEndings.push(id);
+        if (!popup.open) showNextEnding();
+      }
+
+      function showNextEnding() {
+        const id = pendingEndings.shift();
+        if (!id) return;
+        const [asset] = endingDetails[id];
+        $("#ending-title").textContent = endingName(id);
+        $("#ending-art").src = `Assets/Endings/${asset}.gif`;
+        audioErrorKey = undefined;
+        audioError.hidden = true;
+        audio.src = `Assets/Sounds/Endings/${asset}.wav`;
+        const source = audio.src;
+        popup.showModal();
+        audio.play().catch((error) => {
+          if (!popup.open || audio.src !== source) return;
+          showAudioError(error.name === "NotAllowedError" ? "audioBlocked" : "audioFailed");
+        });
+      }
+
+      function showAudioError(key) {
+        audioErrorKey = key;
+        audioError.textContent = t(key);
+        audioError.hidden = false;
+      }
+
+      audio.addEventListener("error", () => { if (popup.open) showAudioError("audioFailed"); });
+      audio.addEventListener("playing", () => { audioError.hidden = true; });
+      popup.addEventListener("close", () => {
+        audio.pause();
+        showNextEnding();
+      });
+
+      function setMood(mood) {
+        ruler.classList.remove("gold", "curved", "void", "demon", "hacker", "inverted", "broken");
+        if (mood) ruler.classList.add(mood);
+      }
+
+      function format(value) {
+        return numberFormat.format(value);
+      }
+
+      function renderConversion() {
+        if (conversion === "invalid") {
+          resultMain.textContent = t("invalid");
+          resultExtra.textContent = t("invalidExtra");
+        } else if (conversion) {
+          const { cm, inches } = conversion;
+          resultMain.textContent = `${format(cm)} ${t("cmUnit")} = ${format(inches)} ${t("inchUnit")}`;
+          resultExtra.textContent = t("bananas").replace("{0}", format(cm / 17.8));
+        } else {
+          resultMain.textContent = t("reset");
+          resultExtra.textContent = "";
+        }
+        $("#last-measurement").textContent = lastMeasurement === null ? "" :
+          ` | ${t("last")}: ${format(lastMeasurement)} ${t("cmUnit")}`;
+      }
+
+      function applyLanguage(language) {
+        document.documentElement.lang = language;
+        languageIndex = language === "en" ? 1 : 0;
+        document.title = t("title");
+        numberFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
+        for (const element of document.querySelectorAll("[data-text]")) {
+          element.textContent = t(element.dataset.text);
+        }
+        for (const element of document.querySelectorAll("[data-label]")) {
+          element.setAttribute("aria-label", t(element.dataset.label));
+        }
+        const mood = $("#mood-select");
+        Array.from(mood.options).forEach((option, i) => { option.textContent = moodNames[languageIndex][i]; });
+        $("#mood-text").textContent = mood.value;
+        $("#panic-button").textContent = t(ruler.classList.contains("panicking") ? "calm" : "panic");
+        fact.textContent = factDetail ? `${t(factKey)} ${factDetail}` : t(factKey);
+        renderXp();
+        renderConversion();
+        renderEndings();
+        if (!audioError.hidden && audioErrorKey) showAudioError(audioErrorKey);
+      }
+
+      function convert() {
+        const raw = input.value.trim().replace(",", ".");
+        const cm = Number(raw);
+        if (!raw || !Number.isFinite(cm) || Math.abs(cm) > 1e15) {
+          result.classList.add("error");
+          conversion = "invalid";
+          renderConversion();
+          input.setAttribute("aria-invalid", "true");
+          input.focus();
+          input.select();
+          return;
+        }
+
+        input.removeAttribute("aria-invalid");
+        result.classList.remove("error");
+        let inches = cm / 2.54;
+        if ($("#quantum-button").checked) {
+          inches = Math.round(inches / 7) * 7;
+          counters.quantum += 1;
+          if (counters.quantum >= 5) unlock("quantum");
+        }
+        conversion = { cm, inches };
+        lastMeasurement = cm;
+        renderConversion();
+        awardXp(25);
+
+        if (Math.abs(cm - 2.54) < 0.0001) {
+          setMood("gold");
+          counters.gold += 1;
+          showMessage("goldFact");
+          if (counters.gold >= 3) unlock("gold");
+        } else if (Math.abs(cm - 3.14) < 0.01) {
+          setMood("curved");
+          counters.pi += 1;
+          showMessage("piFact");
+          if (counters.pi >= 3) unlock("pi");
+        } else if (cm === 404) {
+          setMood("void");
+          counters.void += 1;
+          showMessage("voidFact");
+          if (counters.void >= 3) unlock("void");
+        } else if (cm === 666) {
+          setMood("demon");
+          ruler.classList.add("panicking");
+          counters.demon += 1;
+          $("#panic-button").textContent = t("calm");
+          showMessage("demonFact");
+          if (counters.demon >= 3) unlock("demon");
+        } else if (cm === 1337) {
+          setMood("hacker");
+          counters.hacker += 1;
+          showMessage("hackerFact");
+          awardXp(133);
+          if (counters.hacker >= 2) unlock("hacker");
+        } else if (cm < 0) {
+          setMood("inverted");
+          showMessage("negativeFact");
+        } else if (cm > 10000) {
+          setMood("broken");
+          counters.huge += 1;
+          showMessage("hugeFact");
+          if (counters.huge >= 3) unlock("huge");
+        } else if (cm === 0) {
+          setMood("void");
+          showMessage("zeroFact");
+        } else if (cm === 42) {
+          setMood(null);
+          showMessage("answerFact");
+        } else if (cm === 69 || cm === 420) {
+          ruler.classList.add("flipped");
+          showMessage("turnedFact");
+        } else {
+          setMood(null);
+        }
+      }
+
+      applyLanguage(document.documentElement.lang);
+      $("#menu-button").addEventListener("click", () => menu.showModal());
+      $("#language-select").addEventListener("change", (event) => {
+        applyLanguage(event.currentTarget.value);
+      });
+      $("#mood-select").addEventListener("change", (event) => {
+        $("#mood-text").textContent = event.currentTarget.value;
+      });
+      $("#convert-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        convert();
+      });
+
+      $("#clear-button").addEventListener("click", () => {
+        input.value = "";
+        input.removeAttribute("aria-invalid");
+        result.classList.remove("error");
+        conversion = null;
+        renderConversion();
+        input.focus();
+      });
+
+      $("#flip-button").addEventListener("click", () => {
+        ruler.classList.toggle("flipped");
+        counters.flips += 1;
+        showMessage("flipFact");
+        if (counters.flips >= 7) unlock("flips");
+      });
+
+      $("#panic-button").addEventListener("click", (event) => {
+        const panicking = ruler.classList.toggle("panicking");
+        event.currentTarget.textContent = t(panicking ? "calm" : "panic");
+        counters.panic += 1;
+        showMessage(panicking ? "panicFact" : "calmFact");
+        if (counters.panic >= 5) unlock("panic");
+      });
+
+      ruler.addEventListener("click", () => {
+        counters.pets += 1;
+        awardXp(5);
+        const heart = document.createElement("span");
+        heart.className = "heart";
+        heart.setAttribute("aria-hidden", "true");
+        heart.textContent = "♥";
+        heart.style.left = `${35 + Math.random() * 30}%`;
+        heart.style.top = "40%";
+        ruler.append(heart);
+        heart.addEventListener("animationend", () => heart.remove(), { once: true });
+        showMessage("petFact", counters.pets);
+        if (counters.pets >= 10) unlock("pets");
+      });
+
+      $("#quantum-button").addEventListener("change", (event) => {
+        showMessage(event.currentTarget.checked ? "quantumOn" : "quantumOff");
+      });
+
+      $("#donate-button").addEventListener("click", () => {
+        const raw = input.value.trim().replace(",", ".");
+        const cm = Number(raw);
+        if (!raw || !Number.isFinite(cm) || cm < 1) {
+          showMessage("donateFail");
+          return;
+        }
+        input.value = String(Number((cm - 1).toFixed(3)));
+        counters.donate += 1;
+        awardXp(10);
+        showMessage("donateFact");
+        if (counters.donate >= 5) unlock("kind");
+      });
+
+      $("#dark-button").addEventListener("change", (event) => {
+        const darkMode = event.currentTarget.checked;
+        counters.dark += 1;
+        document.documentElement.style.setProperty("--blue", darkMode ? "#28313d" : "");
+        $(".heading h1").style.color = darkMode ? "#d39e00" : "";
+        showMessage(darkMode ? "darkOn" : "darkOff");
+        if (counters.dark >= 10) unlock("dark");
+      });
+
+      $("#accept-cookies").addEventListener("click", () => {
+        $("#cookie").hidden = true;
+        showMessage("acceptFact");
+      });
+
+      $("#reject-cookies").addEventListener("mouseenter", (event) => {
+        if (counters.reject >= 6) return;
+        counters.reject += 1;
+        event.currentTarget.style.transform = `translate(${Math.round(Math.random() * 70 - 35)}px, ${Math.round(Math.random() * 24 - 12)}px)`;
+        if (counters.reject >= 6) showMessage("rejectFact");
+      });
+      $("#reject-cookies").addEventListener("click", () => {
+        if (counters.reject >= 6) {
+          unlock("cookie");
+          $("#cookie").hidden = true;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
